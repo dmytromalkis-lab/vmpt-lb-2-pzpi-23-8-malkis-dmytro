@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій Блог</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f5f5f5;
+        }
+
+        .app {
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            cursor: pointer;
+        }
+
+        .header button {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: 0.5rem 1rem;
+            margin-left: 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .filters {
+            margin-bottom: 2rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+
+        .category-filters {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .category-filters button {
+            padding: 0.5rem 1rem;
+            border: 1px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .category-filters button.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 2rem;
+        }
+
+        .article-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+            position: relative;
+        }
+
+        .article-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .article-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .article-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 5px;
+        }
+
+        .edit-btn, .delete-btn {
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .edit-btn:hover { background: #667eea; color: white; }
+        .delete-btn:hover { background: #e74c3c; color: white; }
+
+        .article-content {
+            padding: 1.5rem;
+        }
+
+        .article-content .category {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            background: #667eea;
+            color: white;
+            border-radius: 5px;
+            font-size: 0.75rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .article-content h3 {
+            margin-bottom: 0.5rem;
+            color: #333;
+        }
+
+        .article-content p {
+            color: #666;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .article-meta {
+            display: flex;
+            justify-content: space-between;
+            color: #999;
+            font-size: 0.875rem;
+            margin-bottom: 1rem;
+        }
+
+        .article-card button {
+            width: 100%;
+            padding: 0.5rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .article-detail {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+        }
+
+        .article-detail img {
+            width: 100%;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+        }
+
+        .article-detail h1 {
+            margin-bottom: 1rem;
+        }
+
+        .article-content-full {
+            line-height: 1.8;
+            color: #333;
+            margin: 2rem 0;
+            font-size: 1.1rem;
+        }
+
+        .comments-section {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #ddd;
+        }
+
+        .comments-section textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin: 1rem 0;
+            font-family: inherit;
+            resize: vertical;
+        }
+
+        .comments-section button {
+            padding: 0.5rem 1rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .comment {
+            background: #f9f9f9;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 5px;
+        }
+
+        .create-article, .edit-article {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+        }
+
+        .create-article form input,
+        .create-article form select,
+        .create-article form textarea,
+        .edit-article form input,
+        .edit-article form select,
+        .edit-article form textarea {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-family: inherit;
+        }
+
+        .create-article button,
+        .edit-article button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .create-button {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .create-button:hover {
+            background: #5a67d8;
+            transform: scale(1.05);
+        }
+
+        .auth-form {
+            max-width: 400px;
+            margin: 2rem auto;
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .auth-form input {
+            width: 100%;
+            padding: 0.75rem;
+            margin-bottom: 1rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .auth-form button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .back-button {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            padding: 0.5rem 0;
+            display: inline-block;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            font-size: 1.2rem;
+            color: #667eea;
+        }
+
+        .no-results {
+            text-align: center;
+            padding: 3rem;
+            color: #999;
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+
+        .success-message {
+            background: #efe;
+            color: #3c3;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/react@17.0.2/umd/react.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/react-dom@17.0.2/umd/react-dom.development.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const API_BASE_URL = 'http://localhost:5000/api';
+        axios.defaults.baseURL = API_BASE_URL;
+
+        const setAuthHeader = (sessionId) => {
+            if (sessionId) {
+                axios.defaults.headers.common['x-session-id'] = sessionId;
+            } else {
+                delete axios.defaults.headers.common['x-session-id'];
+            }
+        };
+
+        const Header = ({ user, onLogout }) => (
+            <header className="header">
+                <h1 onClick={() => window.location.hash = ''} style={{cursor: 'pointer'}}>📝 Мій Блог</h1>
+                <div>
+                    {user ? (
+                        <>
+                            <span>Вітаємо, {user.username}!</span>
+                            <button onClick={onLogout}>Вийти</button>
+                        </>
+                    ) : (
+                        <>
+                            <button onClick={() => window.location.hash = 'login'}>Увійти</button>
+                            <button onClick={() => window.location.hash = 'register'}>Зареєструватись</button>
+                        </>
+                    )}
+                </div>
+            </header>
+        );
+
+        const AuthForm = ({ type, onAuth }) => {
+            const [formData, setFormData] = useState({ username: '', email: '', password: '' });
+            const [loading, setLoading] = useState(false);
+            const [error, setError] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setLoading(true);
+                setError('');
+                
+                const endpoint = type === 'login' ? '/login' : '/register';
+                const data = type === 'login' 
+                    ? { username: formData.username, password: formData.password }
+                    : formData;
+                
+                try {
+                    const res = await axios.post(endpoint, data);
+                    if (res.data.success) {
+                        localStorage.setItem('sessionId', res.data.sessionId);
+                        setAuthHeader(res.data.sessionId);
+                        onAuth(res.data.user);
+                        window.location.hash = '';
+                    }
+                } catch (error) {
+                    setError(error.response?.data?.error || 'Помилка авторизації');
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="auth-form">
+                    <h2>{type === 'login' ? 'Вхід' : 'Реєстрація'}</h2>
+                    {error && <div className="error-message">{error}</div>}
+                    <form onSubmit={handleSubmit}>
+                        <input
+                            type="text"
+                            placeholder="Ім'я користувача"
+                            value={formData.username}
+                            onChange={(e) => setFormData({ ...formData, username: e.target.value })}
+                            required
+                        />
+                        {type === 'register' && (
+                            <input
+                                type="email"
+                                placeholder="Email"
+                                value={formData.email}
+                                onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                                required
+                            />
+                        )}
+                        <input
+                            type="password"
+                            placeholder="Пароль"
+                            value={formData.password}
+                            onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                            required
+                        />
+                        <button type="submit" disabled={loading}>
+                            {loading ? 'Зачекайте...' : (type === 'login' ? 'Увійти' : 'Зареєструватись')}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        const ArticleList = ({ articles, categories, onCategoryChange, onSearch, onEdit, onDelete, currentUser }) => {
+            const [searchTerm, setSearchTerm] = useState('');
+            const [selectedCategory, setSelectedCategory] = useState('all');
+
+            const handleSearch = (e) => {
+                setSearchTerm(e.target.value);
+                onSearch(e.target.value);
+            };
+
+            const handleCategoryChange = (category) => {
+                setSelectedCategory(category);
+                onCategoryChange(category);
+            };
+
+            return (
+                <div>
+                    <div className="filters">
+                        <input
+                            type="text"
+                            placeholder="Пошук статей за назвою або змістом..."
+                            value={searchTerm}
+                            onChange={handleSearch}
+                            className="search-input"
+                        />
+                        <div className="category-filters">
+                            <button
+                                className={selectedCategory === 'all' ? 'active' : ''}
+                                onClick={() => handleCategoryChange('all')}
+                            >
+                                Всі
+                            </button>
+                            {categories.map(cat => (
+                                <button
+                                    key={cat}
+                                    className={selectedCategory === cat ? 'active' : ''}
+                                    onClick={() => handleCategoryChange(cat)}
+                                >
+                                    {cat}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
+                    
+                    {articles.length === 0 ? (
+                        <div className="no-results">Статті не знайдено</div>
+                    ) : (
+                        <div className="articles-grid">
+                            {articles.map(article => (
+                                <article key={article.id} className="article-card">
+                                    {currentUser && currentUser.username === article.authorName && (
+                                        <div className="article-actions">
+                                            <button className="edit-btn" onClick={() => onEdit(article)}>✏️</button>
+                                            <button className="delete-btn" onClick={() => onDelete(article.id)}>🗑️</button>
+                                        </div>
+                                    )}
+                                    <img src={article.imageUrl} alt={article.title} />
+                                    <div className="article-content">
+                                        <span className="category">{article.category}</span>
+                                        <h3>{article.title}</h3>
+                                        <p>{article.content.substring(0, 120)}...</p>
+                                        <div className="article-meta">
+                                            <span>Автор: {article.authorName}</span>
+                                            <span>{new Date(article.createdAt).toLocaleDateString('uk-UA')}</span>
+                                        </div>
+                                        <button onClick={() => window.location.hash = `article/${article.id}`}>
+                                            Читати далі →
+                                        </button>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    )}
+                </div>
+            );
+        };
+
+        const ArticleDetail = ({ articleId, user, onCommentAdded }) => {
+            const [article, setArticle] = useState(null);
+            const [comments, setComments] = useState([]);
+            const [newComment, setNewComment] = useState('');
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                fetchArticle();
+                fetchComments();
+            }, [articleId]);
+
+            const fetchArticle = async () => {
+                try {
+                    const res = await axios.get(`/articles/${articleId}`);
+                    setArticle(res.data);
+                } catch (error) {
+                    console.error('Помилка завантаження статті:', error);
+                }
+            };
+
+            const fetchComments = async () => {
+                try {
+                    const res = await axios.get(`/articles/${articleId}/comments`);
+                    setComments(res.data);
+                } catch (error) {
+                    console.error('Помилка завантаження коментарів:', error);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            const handleAddComment = async (e) => {
+                e.preventDefault();
+                if (!user) {
+                    alert('Будь ласка, увійдіть в систему, щоб залишити коментар');
+                    return;
+                }
+                
+                try {
+                    const res = await axios.post(`/articles/${articleId}/comments`, { content: newComment });
+                    setComments([res.data, ...comments]);
+                    setNewComment('');
+                    onCommentAdded();
+                } catch (error) {
+                    alert('Помилка додавання коментаря: ' + (error.response?.data?.error || error.message));
+                }
+            };
+
+            if (loading) return <div className="loading">Завантаження...</div>;
+            if (!article) return <div className="loading">Статтю не знайдено</div>;
+
+            return (
+                <div className="article-detail">
+                    <button className="back-button" onClick={() => window.location.hash = ''}>
+                        ← Назад до статей
+                    </button>
+                    
+                    <img src={article.imageUrl} alt={article.title} />
+                    <h1>{article.title}</h1>
+                    <div className="article-meta">
+                        <span>Автор: {article.authorName}</span>
+                        <span>{new Date(article.createdAt).toLocaleDateString('uk-UA')}</span>
+                        <span>Категорія: {article.category}</span>
+                    </div>
+                    <div className="article-content-full">
+                        {article.content}
+                    </div>
+
+                    <div className="comments-section">
+                        <h3>Коментарі ({comments.length})</h3>
+                        {user ? (
+                            <form onSubmit={handleAddComment}>
+                                <textarea
+                                    value={newComment}
+                                    onChange={(e) => setNewComment(e.target.value)}
+                                    placeholder="Напишіть коментар..."
+                                    rows="3"
+                                    required
+                                />
+                                <button type="submit">Додати коментар</button>
+                            </form>
+                        ) : (
+                            <div style={{padding: '1rem', background: '#f0f0f0', textAlign: 'center', borderRadius: '5px'}}>
+                                Увійдіть в систему, щоб залишити коментар
+                            </div>
+                        )}
+                        <div className="comments-list">
+                            {comments.length === 0 ? (
+                                <p>Ще немає коментарів. Будьте першим!</p>
+                            ) : (
+                                comments.map(comment => (
+                                    <div key={comment.id} className="comment">
+                                        <strong>{comment.authorName}</strong>
+                                        <p>{comment.content}</p>
+                                        <small>{new Date(comment.createdAt).toLocaleString('uk-UA')}</small>
+                                    </div>
+                                ))
+                            )}
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const CreateArticle = ({ user, onArticleCreated }) => {
+            const [formData, setFormData] = useState({
+                title: '',
+                content: '',
+                category: 'Технології',
+                imageUrl: ''
+            });
+            const [submitting, setSubmitting] = useState(false);
+            const [error, setError] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                if (!user) {
+                    setError('Будь ласка, увійдіть в систему для створення статті');
+                    return;
+                }
+                
+                setSubmitting(true);
+                setError('');
+                
+                try {
+                    await axios.post('/articles', formData);
+                    alert('✅ Статтю успішно створено!');
+                    onArticleCreated();
+                    window.location.hash = '';
+                } catch (error) {
+                    console.error('Помилка створення статті:', error);
+                    setError(error.response?.data?.error || 'Помилка створення статті');
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            return (
+                <div className="create-article">
+                    <button className="back-button" onClick={() => window.location.hash = ''}>
+                        ← Назад
+                    </button>
+                    <h2>📝 Створити нову статтю</h2>
+                    {error && <div className="error-message">{error}</div>}
+                    <form onSubmit={handleSubmit}>
+                        <input
+                            type="text"
+                            placeholder="Назва статті *"
+                            value={formData.title}
+                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                            required
+                        />
+                        
+                        <select
+                            value={formData.category}
+                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        >
+                            <option>Технології</option>
+                            <option>Спосіб життя</option>
+                            <option>Подорожі</option>
+                            <option>Кулінарія</option>
+                            <option>Програмування</option>
+                        </select>
+                        
+                        <textarea
+                            placeholder="Текст статті *"
+                            value={formData.content}
+                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                            rows="10"
+                            required
+                        />
+                        
+                        <input
+                            type="text"
+                            placeholder="URL зображення (необов'язково)"
+                            value={formData.imageUrl}
+                            onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                        />
+                        
+                        <button type="submit" disabled={submitting}>
+                            {submitting ? 'Створення...' : '📤 Опублікувати статтю'}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        const EditArticle = ({ user, article, onArticleUpdated }) => {
+            const [formData, setFormData] = useState({
+                title: article.title,
+                content: article.content,
+                category: article.category,
+                imageUrl: article.imageUrl || ''
+            });
+            const [submitting, setSubmitting] = useState(false);
+            const [error, setError] = useState('');
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setSubmitting(true);
+                setError('');
+                
+                try {
+                    await axios.put(`/articles/${article.id}`, formData);
+                    alert('✅ Статтю успішно оновлено!');
+                    onArticleUpdated();
+                    window.location.hash = '';
+                } catch (error) {
+                    console.error('Помилка оновлення статті:', error);
+                    setError(error.response?.data?.error || 'Помилка оновлення статті');
+                } finally {
+                    setSubmitting(false);
+                }
+            };
+
+            return (
+                <div className="edit-article">
+                    <button className="back-button" onClick={() => window.location.hash = ''}>
+                        ← Назад
+                    </button>
+                    <h2>✏️ Редагувати статтю</h2>
+                    {error && <div className="error-message">{error}</div>}
+                    <form onSubmit={handleSubmit}>
+                        <input
+                            type="text"
+                            placeholder="Назва статті *"
+                            value={formData.title}
+                            onChange={(e) => setFormData({ ...formData, title: e.target.value })}
+                            required
+                        />
+                        
+                        <select
+                            value={formData.category}
+                            onChange={(e) => setFormData({ ...formData, category: e.target.value })}
+                        >
+                            <option>Технології</option>
+                            <option>Спосіб життя</option>
+                            <option>Подорожі</option>
+                            <option>Кулінарія</option>
+                            <option>Програмування</option>
+                        </select>
+                        
+                        <textarea
+                            placeholder="Текст статті *"
+                            value={formData.content}
+                            onChange={(e) => setFormData({ ...formData, content: e.target.value })}
+                            rows="10"
+                            required
+                        />
+                        
+                        <input
+                            type="text"
+                            placeholder="URL зображення (необов'язково)"
+                            value={formData.imageUrl}
+                            onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
+                        />
+                        
+                        <button type="submit" disabled={submitting}>
+                            {submitting ? 'Збереження...' : '💾 Зберегти зміни'}
+                        </button>
+                    </form>
+                </div>
+            );
+        };
+
+        const App = () => {
+            const [user, setUser] = useState(null);
+            const [articles, setArticles] = useState([]);
+            const [categories, setCategories] = useState([]);
+            const [currentView, setCurrentView] = useState('articles');
+            const [loading, setLoading] = useState(true);
+            const [editingArticle, setEditingArticle] = useState(null);
+
+            useEffect(() => {
+                const checkAuth = async () => {
+                    const sessionId = localStorage.getItem('sessionId');
+                    if (sessionId) {
+                        setAuthHeader(sessionId);
+                        try {
+                            const res = await axios.get('/check-auth');
+                            if (res.data.authenticated) {
+                                setUser(res.data.user);
+                            } else {
+                                localStorage.removeItem('sessionId');
+                                setAuthHeader(null);
+                            }
+                        } catch (error) {
+                            console.error('Помилка перевірки авторизації:', error);
+                            localStorage.removeItem('sessionId');
+                            setAuthHeader(null);
+                        }
+                    }
+                    setLoading(false);
+                };
+                
+                checkAuth();
+                fetchCategories();
+                fetchArticles();
+            }, []);
+
+            const fetchCategories = async () => {
+                try {
+                    const res = await axios.get('/categories');
+                    setCategories(res.data);
+                } catch (error) {
+                    console.error('Помилка завантаження категорій:', error);
+                }
+            };
+
+            const fetchArticles = async (category = 'all', search = '') => {
+                try {
+                    const params = new URLSearchParams();
+                    if (category !== 'all') params.append('category', category);
+                    if (search) params.append('search', search);
+                    const res = await axios.get(`/articles?${params.toString()}`);
+                    setArticles(res.data);
+                } catch (error) {
+                    console.error('Помилка завантаження статей:', error);
+                }
+            };
+
+            const handleLogout = async () => {
+                const sessionId = localStorage.getItem('sessionId');
+                if (sessionId) {
+                    try {
+                        await axios.post('/logout');
+                    } catch (error) {
+                        console.error('Помилка виходу:', error);
+                    }
+                }
+                localStorage.removeItem('sessionId');
+                setAuthHeader(null);
+                setUser(null);
+                window.location.hash = '';
+            };
+
+            const handleAuth = (userData) => {
+                setUser(userData);
+            };
+
+            const handleDeleteArticle = async (articleId) => {
+                if (window.confirm('Ви впевнені, що хочете видалити цю статтю?')) {
+                    try {
+                        await axios.delete(`/articles/${articleId}`);
+                        alert('✅ Статтю видалено');
+                        fetchArticles();
+                    } catch (error) {
+                        alert('Помилка видалення статті: ' + (error.response?.data?.error || error.message));
+                    }
+                }
+            };
+
+            const handleEditArticle = (article) => {
+                setEditingArticle(article);
+                window.location.hash = 'edit';
+            };
+
+            useEffect(() => {
+                const handleHashChange = () => {
+                    const hash = window.location.hash.slice(1);
+                    if (hash === 'login' || hash === 'register') {
+                        setCurrentView(hash);
+                    } else if (hash.startsWith('article/')) {
+                        setCurrentView(hash);
+                    } else if (hash === 'create') {
+                        setCurrentView('create');
+                    } else if (hash === 'edit') {
+                        setCurrentView('edit');
+                    } else {
+                        setCurrentView('articles');
+                    }
+                };
+                
+                handleHashChange();
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+
+            const renderContent = () => {
+                if (loading) {
+                    return <div className="loading">Завантаження...</div>;
+                }
+                
+                switch (currentView) {
+                    case 'login':
+                        return <AuthForm type="login" onAuth={handleAuth} />;
+                    case 'register':
+                        return <AuthForm type="register" onAuth={handleAuth} />;
+                    case 'create':
+                        return <CreateArticle user={user} onArticleCreated={() => fetchArticles()} />;
+                    case 'edit':
+                        return editingArticle ? (
+                            <EditArticle 
+                                user={user} 
+                                article={editingArticle} 
+                                onArticleUpdated={() => {
+                                    fetchArticles();
+                                    setEditingArticle(null);
+                                }} 
+                            />
+                        ) : (
+                            <div className="loading">Статтю не знайдено</div>
+                        );
+                    default:
+                        if (currentView.startsWith('article/')) {
+                            const articleId = currentView.split('/')[1];
+                            return (
+                                <ArticleDetail
+                                    articleId={articleId}
+                                    user={user}
+                                    onCommentAdded={() => fetchArticles()}
+                                />
+                            );
+                        }
+                        return (
+                            <ArticleList
+                                articles={articles}
+                                categories={categories}
+                                currentUser={user}
+                                onCategoryChange={(cat) => fetchArticles(cat, '')}
+                                onSearch={(search) => fetchArticles('all', search)}
+                                onEdit={handleEditArticle}
+                                onDelete={handleDeleteArticle}
+                            />
+                        );
+                }
+            };
+
+            return (
+                <div className="app">
+                    <Header user={user} onLogout={handleLogout} />
+                    <div className="container">
+                        {user && currentView !== 'create' && currentView !== 'edit' && currentView !== 'login' && currentView !== 'register' && (
+                            <button
+                                className="create-button"
+                                onClick={() => window.location.hash = 'create'}
+                                title="Створити нову статтю"
+                            >
+                                +
+                            </button>
+                        )}
+                        {renderContent()}
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
